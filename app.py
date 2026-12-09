@@ -86,7 +86,11 @@ def extract_results_meos(meos_root):
     else:
         last_controls = {codes[-1] for codes in courses.values() if codes}
         if len(last_controls) != 1:
-            return "<h1>Fel</h1><p>Kunde inte avgöra varvningskontroll från banorna A-E</p>"
+            return (
+                "<h1>Fel</h1><p>Kunde inte avgöra varvningskontrollen från banorna A–E.</p>"
+                "<p>Kontrollera att banorna i MeOS heter exakt A, B, C, D och E. "
+                "Spara tävlingen som fil igen om du ändrar ett bannamn.</p>"
+            )
         lap_control = last_controls.pop()
 
     runners = []
@@ -144,7 +148,10 @@ def index():
         try:
             meos_xml = request.files.get("meos_xml")
             if not meos_xml or not meos_xml.filename:
-                return "<h1>Fel</h1><p>MeOS-XML saknas</p>"
+                return (
+                    "<h1>Fel</h1><p>MeOS-filen saknas. Välj att spara tävlingen som fil i MeOS "
+                    "och ladda upp .meosxml-filen här.</p>"
+                )
 
             meos_tree = etree.parse(meos_xml)
             meos_root = meos_tree.getroot()
@@ -171,10 +178,10 @@ def index():
       <input type=submit value="Generera HTML">
     </form>
     <p><b>Hjälptext:</b></p>
-    <p>Verktyget är byggt efter hur nordöstra Skånes vintercup är utformad. Meos måste ha använts på rätt sätt för att det här ska fungera. david snabel-a vram.se kan dela med sig av instruktioner.</p>
-    <p>Exportera en <b>.meosxml</b> från MeOS och ladda upp den här. Banor A–E och varvningskontroll hämtas automatiskt från filen, och resultatlistan genereras direkt.</p>
-    <p></p>
-    <p><i>David Ek, 2025-04-17</i></p>
+    <p>Verktyget är byggt efter hur nordöstra Skånes vintercup är utformad. MeOS måste ha använts på rätt sätt för att det här ska fungera. david snabel-a vram.se kan dela med sig av instruktioner.</p>
+    <p>Observera att namnen på banorna A till E måste bestå av exakt en bokstav vardera: A, B, C, D och E. De får t.ex. inte heta "Bana A".</p>
+    <p>I MeOS, välj att spara tävlingen som fil, så att du får en <b>.meosxml</b>, och ladda upp den här. Banor A–E och varvningskontroll hämtas automatiskt från filen, och resultatlistan genereras direkt.</p>
+    <p><i>David Ek, 2026-12-09</i></p>
     '''
 
 if __name__ == "__main__":
