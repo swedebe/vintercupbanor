@@ -93,6 +93,7 @@ def extract_results_meos(meos_root):
             )
         lap_control = last_controls.pop()
 
+    course_control_codes = {code for codes in courses.values() for code in codes}
     runners = []
     for runner in meos_root.findall(".//RunnerList/Runner"):
         name = runner.findtext("Name")
@@ -126,6 +127,19 @@ def extract_results_meos(meos_root):
             splits.append({"code": code, "time": time_val})
 
         splits.sort(key=lambda s: s["time"])
+        first_control_time = next(
+            (split["time"] for split in splits if split["code"] in course_control_codes),
+            0,
+        )
+        # MeOS punch code 1 records the runner's individual start.
+        start_time = max(
+            (
+                split["time"]
+                for split in splits
+                if split["code"] == "1" and 0 < split["time"] < first_control_time
+            ),
+            default=start_time,
+        )
         runners.append(
             {
                 "name": name,
